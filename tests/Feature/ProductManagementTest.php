@@ -48,6 +48,52 @@ class ProductManagementTest extends TestCase
         ]);
     }
 
+    public function test_only_product_edit_form_requires_confirmation(): void
+    {
+        $product = Product::query()->create([
+            'code' => 'BRG001',
+            'name' => 'Meja Kantor',
+            'initial_stock' => 20,
+        ]);
+
+        $this->get(route('products.edit', $product))
+            ->assertOk()
+            ->assertSee('data-confirm-title="Save changes?"', false)
+            ->assertSee('data-confirm-text="Save changes to product BRG001?"', false)
+            ->assertSee('data-confirm-button="Yes, save"', false)
+            ->assertSee('data-confirm-variant="primary"', false)
+            ->assertSee('data-confirm-icon="question"', false);
+
+        $this->get(route('products.create'))
+            ->assertOk()
+            ->assertDontSee('data-confirm=', false);
+    }
+
+    public function test_product_delete_form_has_danger_confirmation_and_escapes_product_name(): void
+    {
+        Product::query()->create([
+            'code' => 'BRG099',
+            'name' => '<img src=x onerror=alert(1)>',
+            'initial_stock' => 3,
+        ]);
+
+        $this->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('data-confirm-title="Delete product?"', false)
+            ->assertSee(
+                'data-confirm-text="Delete product BRG099 - &lt;img src=x onerror=alert(1)&gt;? This action cannot be undone."',
+                false,
+            )
+            ->assertSee('data-confirm-button="Yes, delete"', false)
+            ->assertSee('data-confirm-variant="danger"', false)
+            ->assertSee('data-confirm-icon="warning"', false)
+            ->assertSee('data-confirm-focus-cancel="true"', false)
+            ->assertSee('This action cannot be undone.', false)
+            ->assertSee('&lt;img src=x onerror=alert(1)&gt;', false)
+            ->assertDontSee('<img src=x onerror=alert(1)>', false)
+            ->assertDontSee('onsubmit="return confirm(', false);
+    }
+
     public function test_can_create_product_with_photo(): void
     {
         Storage::fake('public');

@@ -1,11 +1,9 @@
-@props([
-    'transactions',
-])
+@props(['transactions'])
 
 <x-shared::card title="Transaction" class="h-100 grow">
     <x-slot:headerAction>
         <a href="{{ route('transactions.index') }}" class="text-decoration-none small fw-medium">
-            Lihat semua
+            Detail Transaction
         </a>
     </x-slot:headerAction>
 

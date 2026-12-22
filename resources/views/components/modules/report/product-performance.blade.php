@@ -4,7 +4,7 @@
     $items = $chartData['items'] ?? [];
 @endphp
 
-<x-shared::card title="Total Product Performance" subtitle="Komposisi stok akhir per produk"
+<x-shared::card title="Total Product Performance" subtitle="Performance of products based on stock availability"
     class="grow d-flex flex-column justify-content-between mb-0">
     @if (!$chartData['has_stock'])
         <x-shared::empty-state message="No available stock to display." icon="bi-pie-chart" />
