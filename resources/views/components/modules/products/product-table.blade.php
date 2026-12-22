@@ -1,3 +1,5 @@
+@props(['products', 'search'])
+
 <div class="table-card-custom">
     <div class="table-header-control flex-wrap gap-3">
         <form method="GET" action="{{ route('products.index') }}" class="d-flex align-items-center gap-2">
@@ -43,7 +45,13 @@
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 <form method="POST" action="{{ route('products.destroy', $product) }}"
-                                    onsubmit="return confirm('Are you sure you want to delete product {{ $product->code }} - {{ $product->name }}?');">
+                                    data-confirm
+                                    data-confirm-title="Delete product?"
+                                    data-confirm-text="Delete product {{ strtoupper(trim($product->code)) }} - {{ $product->name }}? This action cannot be undone."
+                                    data-confirm-button="Yes, delete"
+                                    data-confirm-variant="danger"
+                                    data-confirm-icon="warning"
+                                    data-confirm-focus-cancel="true">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-custom btn-custom-outline-danger" title="Delete Product">

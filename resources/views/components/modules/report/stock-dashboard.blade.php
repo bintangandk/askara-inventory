@@ -1,30 +1,16 @@
-@props([
-    'summary',
-    'latestTransactions',
-    'overview',
-    'productPerformance',
-])
+@props(['summary', 'latestTransactions', 'overview', 'productPerformance'])
 
 <div class="row g-4">
     <div class="col-12">
         <div class="row g-4">
             <div class="col-md-4">
-                <x-shared::stat-card
-                    title="Total Product"
-                    :value="$summary['total_products']"
-                    subtext="produk terdaftar" />
+                <x-shared::stat-card title="Total Product" :value="$summary['total_products']" subtext="product registered" />
             </div>
             <div class="col-md-4">
-                <x-shared::stat-card
-                    title="Total Overall Stock"
-                    :value="$summary['total_overall_stock']"
-                    subtext="unit stok akhir" />
+                <x-shared::stat-card title="Total Overall Stock" :value="$summary['total_overall_stock']" subtext="units in stock" />
             </div>
             <div class="col-md-4">
-                <x-shared::stat-card
-                    title="Low Stock Products"
-                    :value="$summary['low_stock_count']"
-                    :subtext="$summary['low_stock_subtext']" />
+                <x-shared::stat-card title="Low Stock Products" :value="$summary['low_stock_count']" :subtext="$summary['low_stock_subtext']" />
             </div>
         </div>
     </div>
@@ -35,10 +21,7 @@
                 <x-modules::report.latest-transactions :transactions="$latestTransactions" />
             </div>
             <div class="col-md-5 d-flex flex-column">
-                <x-modules::report.stock-overview
-                    :rows="$overview['rows']"
-                    :reconciliation="$overview['reconciliation']"
-                    :has-data="$overview['has_data']" />
+                <x-modules::report.stock-overview :rows="$overview['rows']" :reconciliation="$overview['reconciliation']" :has-data="$overview['has_data']" />
             </div>
         </div>
     </div>

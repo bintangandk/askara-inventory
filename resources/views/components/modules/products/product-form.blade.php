@@ -1,3 +1,9 @@
+@props([
+    'product' => null,
+    'hasTransactions' => false,
+    'generatedCode' => null,
+])
+
 @php
     $isEdit = isset($product) && $product !== null;
     $hasTransactions = $hasTransactions ?? false;
@@ -8,7 +14,15 @@
     <div class="card-body p-4">
         <form method="POST"
             action="{{ $isEdit ? route('products.update', $product) : route('products.store') }}"
-            enctype="multipart/form-data">
+            enctype="multipart/form-data"
+            @if ($isEdit)
+                data-confirm
+                data-confirm-title="Save changes?"
+                data-confirm-text="Save changes to product {{ strtoupper(trim($product->code)) }}?"
+                data-confirm-button="Yes, save"
+                data-confirm-variant="primary"
+                data-confirm-icon="question"
+            @endif>
             @csrf
             @if ($isEdit)
                 @method('PUT')
@@ -123,42 +137,3 @@
         </form>
     </div>
 </div>
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const photoInput = document.getElementById('photo');
-        const photoPreview = document.getElementById('photo-preview');
-        const photoPlaceholder = document.getElementById('photo-placeholder');
-        const removePhotoCheckbox = document.getElementById('remove_photo');
-        const codeInput = document.getElementById('code');
-
-        if (codeInput && !codeInput.readOnly) {
-            codeInput.addEventListener('input', function () {
-                this.value = this.value.toUpperCase();
-            });
-        }
-
-        if (photoInput && photoPreview && photoPlaceholder) {
-            photoInput.addEventListener('change', function (event) {
-                const file = event.target.files && event.target.files[0];
-                if (!file) {
-                    return;
-                }
-
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    photoPreview.src = e.target.result;
-                    photoPreview.classList.remove('d-none');
-                    photoPlaceholder.classList.add('d-none');
-
-                    if (removePhotoCheckbox) {
-                        removePhotoCheckbox.checked = false;
-                    }
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-    });
-</script>
-@endpush

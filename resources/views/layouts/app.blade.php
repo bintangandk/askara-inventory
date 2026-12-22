@@ -85,6 +85,8 @@
   <script src="{{ asset('assets/libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('assets/libs/flatpickr/flatpickr.min.js') }}"></script>
   <script src="{{ asset('assets/js/layout.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+  <script src="{{ asset('assets/js/form-confirmations.js') }}"></script>
   @stack('scripts')
 </body>
 

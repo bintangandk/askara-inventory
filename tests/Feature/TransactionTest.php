@@ -122,6 +122,21 @@ class TransactionTest extends TestCase
         ]);
     }
 
+    public function test_transaction_form_has_confirmation_summary_and_confirmation_assets(): void
+    {
+        $this->get(route('transactions.create'))
+            ->assertOk()
+            ->assertSee('data-confirm-type="transaction"', false)
+            ->assertSee('data-confirm-title="Save transaction?"', false)
+            ->assertSee('data-confirm-button="Yes, save"', false)
+            ->assertSee('data-confirm-variant="primary"', false)
+            ->assertSee('data-confirm-icon="question"', false)
+            ->assertSeeInOrder([
+                'https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js',
+                'assets/js/form-confirmations.js',
+            ], false);
+    }
+
     public function test_invalid_format_inputs_fail_form_validation_and_do_not_create_rejected_logs(): void
     {
         $invalidPayloads = [
