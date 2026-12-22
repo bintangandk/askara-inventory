@@ -61,8 +61,14 @@ class Product extends Model
     {
         $subquery = StockTransaction::query()
             ->select('product_id')
-            ->selectRaw('COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_in', [TransactionType::IN->value])
-            ->selectRaw('COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_out', [TransactionType::OUT->value])
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_in',
+                [TransactionType::IN->value],
+            )
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_out',
+                [TransactionType::OUT->value],
+            )
             ->groupBy('product_id');
 
         return $query
@@ -70,7 +76,10 @@ class Product extends Model
             ->select('products.*')
             ->selectRaw('CAST(COALESCE(tx_summary.total_in, 0) AS SIGNED) as total_in')
             ->selectRaw('CAST(COALESCE(tx_summary.total_out, 0) AS SIGNED) as total_out')
-            ->selectRaw('CAST((CAST(products.initial_stock AS SIGNED) + COALESCE(tx_summary.total_in, 0) - COALESCE(tx_summary.total_out, 0)) AS SIGNED) as current_stock');
+            ->selectRaw(
+                'CAST((CAST(products.initial_stock AS SIGNED) + COALESCE(tx_summary.total_in, 0) - '
+                    .'COALESCE(tx_summary.total_out, 0)) AS SIGNED) as current_stock',
+            );
     }
 
     /**
@@ -86,7 +95,8 @@ class Product extends Model
         }
 
         $threshold = (int) config('inventory.low_stock_threshold', 10);
-        $stockExpr = '(CAST(products.initial_stock AS SIGNED) + COALESCE(tx_summary.total_in, 0) - COALESCE(tx_summary.total_out, 0))';
+        $stockExpr = '(CAST(products.initial_stock AS SIGNED) + COALESCE(tx_summary.total_in, 0) - '
+            .'COALESCE(tx_summary.total_out, 0))';
 
         return match ($status) {
             StockStatus::IN_STOCK->value => $query->whereRaw("{$stockExpr} >= ?", [$threshold]),

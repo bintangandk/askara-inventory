@@ -37,8 +37,14 @@ class TransactionService
 
                 $totals = StockTransaction::query()
                     ->where('product_id', $product->id)
-                    ->selectRaw('COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_in', [TransactionType::IN->value])
-                    ->selectRaw('COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_out', [TransactionType::OUT->value])
+                    ->selectRaw(
+                        'COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_in',
+                        [TransactionType::IN->value],
+                    )
+                    ->selectRaw(
+                        'COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_out',
+                        [TransactionType::OUT->value],
+                    )
                     ->first();
 
                 $totalIn = (int) ($totals?->total_in ?? 0);

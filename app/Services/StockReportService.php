@@ -41,7 +41,8 @@ class StockReportService
             ->selectRaw('COUNT(*) as total_products')
             ->selectRaw('COALESCE(SUM(current_stock), 0) as total_overall_stock')
             ->selectRaw(
-                'COALESCE(SUM(CASE WHEN current_stock >= 1 AND current_stock < ? THEN 1 ELSE 0 END), 0) as low_stock_count',
+                'COALESCE(SUM(CASE WHEN current_stock >= 1 AND current_stock < ?'
+                    .' THEN 1 ELSE 0 END), 0) as low_stock_count',
                 [$threshold],
             )
             ->selectRaw('COALESCE(SUM(CASE WHEN current_stock <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock_count')
@@ -100,8 +101,14 @@ class StockReportService
             ->selectRaw('COUNT(*) as total_products')
             ->selectRaw('COALESCE(SUM(products_with_stock.initial_stock), 0) as initial_stock')
             ->selectRaw('COALESCE(SUM(products_with_stock.current_stock), 0) as final_stock')
-            ->selectRaw('COALESCE(SUM(CASE WHEN products_with_stock.current_stock <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock_count')
-            ->selectRaw('COALESCE(SUM(CASE WHEN products_with_movement.product_id IS NULL THEN 1 ELSE 0 END), 0) as without_movement_count')
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN products_with_stock.current_stock <= 0 THEN 1 ELSE 0 END), 0) as '
+                    .'out_of_stock_count',
+            )
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN products_with_movement.product_id IS NULL THEN 1 ELSE 0 END), 0) as '
+                    .'without_movement_count',
+            )
             ->first();
 
         $transactionTotals = StockTransaction::query()

@@ -23,8 +23,14 @@ class StockCalculator
     {
         $totals = StockTransaction::query()
             ->where('product_id', $product->id)
-            ->selectRaw('COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_in', [TransactionType::IN->value])
-            ->selectRaw('COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_out', [TransactionType::OUT->value])
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_in',
+                [TransactionType::IN->value],
+            )
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN type = ? THEN quantity ELSE 0 END), 0) as total_out',
+                [TransactionType::OUT->value],
+            )
             ->first();
 
         $totalIn = (int) ($totals?->total_in ?? 0);
@@ -44,8 +50,11 @@ class StockCalculator
      *
      * @return LengthAwarePaginator<int, Product>
      */
-    public function getInventoryProducts(?string $status = null, ?string $search = null, int $perPage = 10): LengthAwarePaginator
-    {
+    public function getInventoryProducts(
+        ?string $status = null,
+        ?string $search = null,
+        int $perPage = 10,
+    ): LengthAwarePaginator {
         $query = Product::query()
             ->withStock()
             ->filterByStockStatus($status);
@@ -77,7 +86,11 @@ class StockCalculator
         $counts = DB::query()
             ->fromSub($subquery, 'stock_view')
             ->selectRaw('COUNT(*) as total_products')
-            ->selectRaw('COALESCE(SUM(CASE WHEN current_stock >= 1 AND current_stock < ? THEN 1 ELSE 0 END), 0) as low_stock_count', [$threshold])
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN current_stock >= 1 AND current_stock < ?'
+                    .' THEN 1 ELSE 0 END), 0) as low_stock_count',
+                [$threshold],
+            )
             ->selectRaw('COALESCE(SUM(CASE WHEN current_stock <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock_count')
             ->first();
 

@@ -101,7 +101,10 @@ class ProductService
         if (array_key_exists('initial_stock', $data) && (int) $data['initial_stock'] !== $product->initial_stock) {
             if ($hasTransactions) {
                 throw new ProductHasTransactionsException(
-                    sprintf('Initial stock for product "%s" cannot be changed because it already has transaction history.', $product->code),
+                    sprintf(
+                        'Initial stock for product "%s" cannot be changed because it already has transaction history.',
+                        $product->code,
+                    ),
                 );
             }
 
